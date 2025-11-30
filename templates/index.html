@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFA Equivalence Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px 30px;
+        }
+
+        .dfa-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .dfa-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .dfa-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .dfa-panel.left {
+            border-color: #667eea;
+        }
+
+        .dfa-panel.right {
+            border-color: #f093fb;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .left .panel-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .right .panel-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .panel-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-check:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-clear {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-sample {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-sample:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(240, 147, 251, 0.6);
+        }
+
+        .result-container {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-container.success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border: 3px solid #4caf50;
+        }
+
+        .result-container.error {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: 3px solid #f44336;
+        }
+
+        .result-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+        }
+
+        .result-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .result-text p {
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .counterexample {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 968px) {
+            .dfa-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 DFA Equivalence Checker</h1>
+            <p>Compare two Deterministic Finite Automata for equivalence</p>
+        </div>
+
+        <div class="main-content">
+            <div class="instructions">
+                <h3>📋 Input Format</h3>
+                <ul>
+                    <li><strong>states:</strong> comma-separated list (e.g., A,B,C)</li>
+                    <li><strong>alphabet:</strong> comma-separated symbols (e.g., 0,1)</li>
+                    <li><strong>start:</strong> single start state</li>
+                    <li><strong>accepts:</strong> comma-separated accepting states</li>
+                    <li><strong>transitions:</strong> format as state,symbol->next_state</li>
+                </ul>
+            </div>
+
+            <div class="dfa-grid">
+                <div class="dfa-panel left">
+                    <div class="panel-header">
+                        <div class="panel-icon">1</div>
+                        <h2>DFA 1</h2>
+                    </div>
+                    <label class="input-label">Enter first DFA specification:</label>
+                    <textarea id="dfa1" placeholder="states: A,B
+alphabet: 0,1
+start: A
+accepts: A
+transitions:
+A,0->B
+A,1->A
+B,0->A
+B,1->B">states: A,B
+alphabet: 0,1
+start: A
+accepts: A
+transitions:
+A,0->B
+A,1->A
+B,0->A
+B,1->B</textarea>
+                </div>
+
+                <div class="dfa-panel right">
+                    <div class="panel-header">
+                        <div class="panel-icon">2</div>
+                        <h2>DFA 2</h2>
+                    </div>
+                    <label class="input-label">Enter second DFA specification:</label>
+                    <textarea id="dfa2" placeholder="states: X,Y
+alphabet: 0,1
+start: X
+accepts: X
+transitions:
+X,0->Y
+X,1->X
+Y,0->X
+Y,1->Y">states: A,B
+alphabet: 0,1
+start: A
+accepts: A
+transitions:
+A,0->B
+A,1->A
+B,0->A
+B,1->B</textarea>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" id="checkBtn" onclick="checkEquivalence()">✓ Check Equivalence</button>
+                <button class="btn-sample" onclick="loadSample()">📝 Load Sample</button>
+                <button class="btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+            </div>
+
+            <div id="result" class="result-container"></div>
+        </div>
+
+        <div class="footer">
+            <p>DFA Equivalence Checker v1.0.0</p>
+        </div>
+    </div>
+
+    <script>
+        async function checkEquivalence() {
+            const dfa1Text = document.getElementById('dfa1').value;
+            const dfa2Text = document.getElementById('dfa2').value;
+            const resultDiv = document.getElementById('result');
+            const checkBtn = document.getElementById('checkBtn');
+
+            if (!dfa1Text.trim() || !dfa2Text.trim()) {
+                showResult(false, 'Please enter both DFA specifications');
+                return;
+            }
+
+            // Disable button and show loading
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = '<span class="loading"></span> Checking...';
+
+            try {
+                const response = await fetch('/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        dfa1: dfa1Text,
+                        dfa2: dfa2Text
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    showResult(false, data.message);
+                } else if (data.equivalent) {
+                    showResult(true, data.message);
+                } else {
+                    const message = data.counterexample 
+                        ? `${data.message}<div class="counterexample">Counterexample: ${data.counterexample}</div>`
+                        : data.message;
+                    showResult(false, message);
+                }
+            } catch (error) {
+                showResult(false, 'Error connecting to server. Make sure the Flask backend is running.');
+            } finally {
+                // Re-enable button
+                checkBtn.disabled = false;
+                checkBtn.innerHTML = '✓ Check Equivalence';
+            }
+        }
+
+        function showResult(isEquivalent, message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            
+            if (isEquivalent) {
+                resultDiv.className = 'result-container success';
+                resultDiv.innerHTML = `
+                    <div class="result-content">
+                        <div class="result-icon">✅</div>
+                        <div class="result-text">
+                            <h3>Success!</h3>
+                            <p>${message}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultDiv.className = 'result-container error';
+                resultDiv.innerHTML = `
+                    <div class="result-content">
+                        <div class="result-icon">❌</div>
+                        <div class="result-text">
+                            <h3>Not Equivalent</h3>
+                            <p>${message}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function loadSample() {
+            const sample = `states: A,B
+alphabet: 0,1
+start: A
+accepts: A
+transitions:
+A,0->B
+A,1->A
+B,0->A
+B,1->B`;
+            
+            document.getElementById('dfa1').value = sample;
+            document.getElementById('dfa2').value = sample;
+            document.getElementById('result').style.display = 'none';
+        }
+
+        function clearAll() {
+            document.getElementById('dfa1').value = '';
+            document.getElementById('dfa2').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

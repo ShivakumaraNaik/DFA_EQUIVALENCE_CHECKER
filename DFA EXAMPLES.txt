@@ -1,0 +1,31 @@
+DFA1
+
+states: A,B,C
+alphabet: 0,1
+start: A
+accepts: C
+transitions:
+A,0->B
+A,1->A
+B,0->B
+B,1->C
+C,0->B
+C,1->A
+
+
+
+DFA2
+
+states: A,B,C,D
+alphabet: 0,1
+start: A
+accepts: C
+transitions:
+A,0->B
+A,1->D
+B,0->B
+B,1->C
+C,0->B
+C,1->D
+D,0->B
+D,1->D
